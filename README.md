@@ -107,7 +107,8 @@ isn't there.
   character falls back to Noto Serif TC, so try new names in the Google Fonts
   preview first.
 - Drinks never get a bamboo, even if listed.
-- Each bamboo has a small English name tag under it (`.bamboo-tag`).
+- No English shows on the cart; each bamboo carries the dish's English name
+  as hidden text for screen readers.
 
 ## Small copy
 

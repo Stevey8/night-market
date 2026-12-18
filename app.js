@@ -207,11 +207,11 @@ function renderCart() {
     const shown = state.byId.has(dish.id);
 
     return el('li', { class: 'bamboo' },
-      el(shown ? 'a' : 'span', { class: 'bamboo-link', href: shown ? menuHref(dish.id) : null, 'aria-label': shown ? dish.name : null },
+      el(shown ? 'a' : 'span', { class: 'bamboo-link', href: shown ? menuHref(dish.id) : null },
         el('span', { class: 'bamboo-hook', 'aria-hidden': 'true' }),
         el('span', { class: 'plaque', 'aria-hidden': 'true' }, face),
-        // English tag: a separate element, easy to drop once Chinese labels are in.
-        el('span', { class: 'bamboo-tag' }, dish.name)));
+        // No English on the cart; screen readers still get the dish's name.
+        el('span', { class: 'sr-only' }, dish.name)));
   }));
 }
 

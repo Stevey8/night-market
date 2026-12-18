@@ -489,20 +489,6 @@ main { flex: 1; }
   background: rgba(0, 0, 0, 0.12);
 }
 
-/* English name tag under each bamboo. Separate element: easy to remove later. */
-.bamboo-tag {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-  margin-top: 0.75rem;
-  font-size: 0.75rem;
-  line-height: 1.3;
-  letter-spacing: 0.02em;
-  text-align: center;
-  color: var(--text-dim);
-}
-.bamboo-link:hover .bamboo-tag { color: var(--text); }
 
 /* The cart's wooden counter */
 .cart-counter {
