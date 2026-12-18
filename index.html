@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%229%22 y=%222%22 width=%2214%22 height=%2228%22 rx=%222%22 fill=%22%239e1b1b%22 stroke=%22%23f2c14e%22 stroke-width=%222%22/%3E%3C/svg%3E">
+  <title>Steven’s Night Market</title>
+  <meta name="theme-color" content="#1d1726">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+TC:wght@400;600;900&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-view="cart">
+
+  <header class="band">
+    <div class="lanterns" aria-hidden="true">
+      <span class="lantern"><span class="lantern-body"></span></span>
+      <span class="lantern"><span class="lantern-body"></span></span>
+      <span class="lantern"><span class="lantern-body"></span></span>
+      <span class="lantern"><span class="lantern-body"></span></span>
+      <span class="lantern"><span class="lantern-body"></span></span>
+      <span class="lantern"><span class="lantern-body"></span></span>
+      <span class="lantern"><span class="lantern-body"></span></span>
+      <span class="lantern"><span class="lantern-body"></span></span>
+      <span class="lantern"><span class="lantern-body"></span></span>
+    </div>
+  </header>
+
+  <nav class="topnav" aria-label="Site">
+    <a class="topnav-brand" href="#cart" data-site-title>Steven’s Night Market</a>
+    <ul>
+      <li><a class="navlink" href="#menu" data-nav="menu">Menu</a></li>
+      <li><a class="navlink" href="#gallery" data-nav="gallery">Gallery</a></li>
+      <li><a class="navlink" href="#request" data-nav="request">Request</a></li>
+    </ul>
+  </nav>
+
+  <main id="main">
+    <p class="load-error" id="load-error" role="alert" hidden></p>
+
+    <!-- Cart (landing). Section ids are view-*, never the bare hash names,
+         so the browser never tries to jump to them. -->
+    <section class="view view-cart" id="view-cart" data-view="cart" aria-labelledby="cart-title">
+      <div class="cart">
+        <div class="cart-sign">
+          <h1 class="site-title" id="cart-title" tabindex="-1" data-site-title>Steven’s Night Market</h1>
+          <p class="copy-slot" data-copy="intro"></p>
+          <div class="cart-actions">
+            <a class="btn btn-solid" href="#menu">Full menu</a>
+            <a class="btn btn-outline" href="#gallery">Gallery</a>
+          </div>
+          <a class="text-link" href="#request">Request a dish</a>
+        </div>
+        <div class="cart-board">
+          <ul class="plates" id="plates" aria-label="On the board tonight"></ul>
+        </div>
+      </div>
+      <div class="cart-counter" aria-hidden="true"></div>
+    </section>
+
+    <!-- Full menu -->
+    <section class="view view-menu" id="view-menu" data-view="menu" aria-labelledby="menu-title" hidden>
+      <div class="view-head">
+        <h1 class="view-title" id="menu-title" tabindex="-1">Menu</h1>
+        <p class="copy-slot" data-copy="menu"></p>
+      </div>
+      <div class="menu-grid menu--no-photos" id="menu-grid">
+        <div class="menu-list" id="menu-list"></div>
+        <aside class="menu-panel" id="menu-panel" aria-hidden="true">
+          <div class="panel-frame"><img class="panel-img" id="panel-img" alt="" hidden></div>
+          <p class="panel-caption" id="panel-caption"></p>
+          <div class="panel-thumbs" id="panel-thumbs"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="view view-gallery" id="view-gallery" data-view="gallery" aria-labelledby="gallery-title" hidden>
+      <div class="view-head">
+        <h1 class="view-title" id="gallery-title" tabindex="-1">Gallery</h1>
+        <p class="copy-slot" data-copy="gallery"></p>
+      </div>
+      <div class="gallery-grid" id="gallery-grid" hidden></div>
+    </section>
+
+    <!-- Request -->
+    <section class="view view-request" id="view-request" data-view="request" aria-labelledby="request-title" hidden>
+      <div class="view-head">
+        <h1 class="view-title" id="request-title" tabindex="-1">Request a dish</h1>
+        <p class="copy-slot" data-copy="request"></p>
+      </div>
+      <form class="request-form" id="request-form" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="215e6673-7a37-4d4d-84ac-04c150b8732a">
+        <input type="hidden" name="subject" value="New request from Steven’s Night Market">
+        <input type="hidden" name="from_name" value="Steven’s Night Market">
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <div class="field">
+          <label for="f-name">Your name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required>
+        </div>
+
+        <div class="field">
+          <label for="f-contact">How to reach you</label>
+          <input id="f-contact" name="contact" type="text" required aria-describedby="f-contact-hint">
+          <span class="hint" id="f-contact-hint">Email, Instagram, whatever you use with me.</span>
+        </div>
+
+        <div class="field">
+          <label for="f-type">What is this?</label>
+          <select id="f-type" name="type" required>
+            <option value="" disabled selected>Choose one</option>
+            <option value="Dish request">A dish request</option>
+            <option value="Dinner for a group">A dinner for a group</option>
+            <option value="Just a wish">Just a wish</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-dish">Dish <span class="hint">(optional)</span></label>
+          <select id="f-dish" name="dish"></select>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="f-when">Roughly when <span class="hint">(optional)</span></label>
+            <input id="f-when" name="when" type="text">
+          </div>
+          <div class="field">
+            <label for="f-people">How many people <span class="hint">(optional)</span></label>
+            <input id="f-people" name="people" type="number" min="1" max="99" inputmode="numeric">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-notes">Anything else <span class="hint">(optional, allergies go here)</span></label>
+          <textarea id="f-notes" name="notes" rows="4"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-solid" type="submit" id="f-submit">Send request</button>
+        </div>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="copy-slot" data-copy="footer"></p>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-link">
+    <img class="lightbox-img" id="lightbox-img" alt="">
+    <div class="lightbox-foot">
+      <a class="lightbox-link" id="lightbox-link" href="#menu"></a>
+      <form method="dialog"><button class="lightbox-close" type="submit" aria-label="Close">×</button></form>
+    </div>
+  </dialog>
+
+  <noscript><p class="load-error">This menu needs JavaScript to load.</p></noscript>
+</body>
+</html>

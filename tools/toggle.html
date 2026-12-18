@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%229%22 y=%222%22 width=%2214%22 height=%2228%22 rx=%222%22 fill=%22%239e1b1b%22 stroke=%22%23f2c14e%22 stroke-width=%222%22/%3E%3C/svg%3E">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Toggle dishes · Steven’s Night Market</title>
+  <style>
+    :root {
+      --sky: #0d0b14; --band: #1d1726; --gold: #f2c14e; --text: #d9cfe0;
+      --lacquer: #9e1b1b; --dim: rgba(217, 207, 224, 0.66); --line: rgba(242, 193, 78, 0.25);
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--sky); color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+    h1 { margin: 0 0 0.25rem; color: var(--gold); font-size: 1.5rem; }
+    p { margin: 0.25rem 0; }
+    .dim { color: var(--dim); font-size: 0.9rem; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    .bar {
+      position: sticky; top: 0; z-index: 1;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem;
+      margin: 1rem -1rem; padding: 0.75rem 1rem;
+      background: var(--band); border-bottom: 1px solid var(--line);
+    }
+    .count { font-weight: 600; }
+    .count.over { color: #ff9b8a; }
+    button {
+      min-height: 44px; padding: 0 1.25rem; border: 1.5px solid var(--gold); border-radius: 3px;
+      background: var(--gold); color: var(--sky); font: inherit; font-weight: 600; cursor: pointer;
+    }
+    .copied { color: var(--gold); font-size: 0.9rem; }
+
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { border-bottom: 1px solid var(--line); }
+    label.row {
+      display: flex; align-items: center; gap: 0.9rem;
+      min-height: 56px; padding: 0.5rem 0.25rem; cursor: pointer;
+    }
+    .info { flex: 1; min-width: 0; }
+    .name { font-weight: 600; }
+    .meta { color: var(--dim); font-size: 0.85rem; }
+    .badge {
+      display: inline-block; margin-left: 0.4rem; padding: 0 0.4rem; border-radius: 3px;
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; vertical-align: 0.1em;
+    }
+    .badge.new { background: var(--gold); color: var(--sky); }
+    .badge.plate { background: var(--lacquer); color: var(--gold); border: 1px solid var(--gold); }
+
+    /* Switch */
+    input[type="checkbox"] {
+      appearance: none; flex: 0 0 auto; position: relative; margin: 0;
+      width: 52px; height: 30px; border-radius: 15px;
+      background: #3a3346; border: 1px solid rgba(217, 207, 224, 0.3); cursor: pointer;
+    }
+    input[type="checkbox"]::after {
+      content: ""; position: absolute; top: 3px; left: 3px;
+      width: 22px; height: 22px; border-radius: 50%; background: var(--text);
+    }
+    input[type="checkbox"]:checked { background: var(--gold); border-color: var(--gold); }
+    input[type="checkbox"]:checked::after { left: 25px; background: var(--sky); }
+    li.off .info { opacity: 0.55; }
+
+    textarea {
+      width: 100%; min-height: 12rem; margin-top: 0.5rem; padding: 0.75rem;
+      background: #16121f; color: var(--text); border: 1px solid var(--line); border-radius: 3px;
+      font: 0.85rem/1.4 ui-monospace, Menlo, monospace;
+    }
+    h2 { margin: 2rem 0 0; font-size: 1rem; color: var(--gold); }
+    .error { color: #ff9b8a; }
+    @media (prefers-reduced-motion: no-preference) {
+      input[type="checkbox"], input[type="checkbox"]::after { transition: all 0.15s ease; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Show or hide dishes</h1>
+    <p class="dim">Flip switches, press Copy JSON, then paste over <code>visibility.json</code> on GitHub and commit. This page never saves anything itself.</p>
+
+    <div class="bar">
+      <span class="count" id="count" aria-live="polite"></span>
+      <button type="button" id="copy">Copy JSON</button>
+      <span class="copied" id="copied" role="status"></span>
+    </div>
+
+    <p class="error" id="error" role="alert" hidden></p>
+    <ul id="list"></ul>
+
+    <h2>visibility.json</h2>
+    <p class="dim" id="dropped" hidden></p>
+    <label class="dim" for="out">Preview of what Copy JSON gives you:</label>
+    <textarea id="out" readonly spellcheck="false"></textarea>
+  </main>
+
+  <script>
+    'use strict';
+    (async () => {
+      const $ = (id) => document.getElementById(id);
+      const getJSON = async (path) => {
+        const res = await fetch(path, { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+        return res.json();
+      };
+
+      let data, visibility;
+      try {
+        data = await getJSON('../dishes.json');
+      } catch (err) {
+        $('error').textContent = `Could not load dishes.json (${err.message}).`;
+        $('error').hidden = false;
+        return;
+      }
+      try {
+        visibility = await getJSON('../visibility.json');
+      } catch (err) {
+        visibility = {};
+        $('error').textContent = `Could not load visibility.json (${err.message}). Every dish is shown as new and off.`;
+        $('error').hidden = false;
+      }
+
+      const label = (list, id) => ((data[list] || []).find((x) => x.id === id) || {}).label || id || 'none';
+      const limit = Number.isFinite(data.plate_limit) ? data.plate_limit : 7;
+      const has = (id) => Object.prototype.hasOwnProperty.call(visibility, id);
+      const on = new Map(data.dishes.map((d) => [d.id, has(d.id) ? visibility[d.id] === true : false]));
+
+      // New dishes (missing from visibility.json) first, then dishes.json order.
+      const ordered = [...data.dishes.filter((d) => !has(d.id)), ...data.dishes.filter((d) => has(d.id))];
+
+      $('list').replaceChildren(...ordered.map((dish) => {
+        const li = document.createElement('li');
+        const row = document.createElement('label');
+        row.className = 'row';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.setAttribute('role', 'switch');
+        box.checked = on.get(dish.id);
+        box.addEventListener('change', () => {
+          on.set(dish.id, box.checked);
+          li.classList.toggle('off', !box.checked);
+          update();
+        });
+        const info = document.createElement('span');
+        info.className = 'info';
+        const name = document.createElement('span');
+        name.className = 'name';
+        name.textContent = dish.name;
+        info.append(name);
+        if (!has(dish.id)) info.append(badge('new', 'NEW'));
+        if (dish.plate) info.append(badge('plate', `PLATE ${dish.plate.order}`));
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = `${label('cuisines', dish.cuisine)} · ${label('categories', dish.category)}`;
+        info.append(meta);
+        row.append(box, info);
+        li.append(row);
+        li.classList.toggle('off', !box.checked);
+        return li;
+      }));
+
+      function badge(kind, text) {
+        const b = document.createElement('span');
+        b.className = `badge ${kind}`;
+        b.textContent = text;
+        return b;
+      }
+
+      const dropped = Object.keys(visibility).filter((id) => !on.has(id));
+      if (dropped.length) {
+        $('dropped').textContent = `Not in dishes.json, so left out of the copy: ${dropped.join(', ')}`;
+        $('dropped').hidden = false;
+      }
+
+      function output() {
+        const obj = {};
+        for (const dish of data.dishes) obj[dish.id] = on.get(dish.id);
+        return `${JSON.stringify(obj, null, 2)}\n`;
+      }
+
+      function update() {
+        const platesOn = data.dishes.filter((d) => d.plate && on.get(d.id)).length;
+        const count = $('count');
+        count.textContent = `Plates on: ${platesOn} of ${limit}`
+          + (platesOn > limit ? ` (only the first ${limit} by order show)` : '');
+        count.classList.toggle('over', platesOn > limit);
+        $('out').value = output();
+        $('copied').textContent = '';
+      }
+
+      $('copy').addEventListener('click', async () => {
+        const text = output();
+        try {
+          await navigator.clipboard.writeText(text);
+          $('copied').textContent = 'Copied. Paste over visibility.json on GitHub and commit.';
+        } catch {
+          const out = $('out');
+          out.focus();
+          out.select();
+          $('copied').textContent = 'Couldn’t copy automatically. The JSON below is selected: copy it from there.';
+        }
+      });
+
+      update();
+    })();
+  </script>
+</body>
+</html>
