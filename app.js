@@ -2,7 +2,8 @@
 
 /*
  * Steven's Night Market
- * Loads dishes.json and settings.json and renders every view from them.
+ * Loads dishes.json and the three files in tools/ (bamboo.md, bamboo-names.md,
+ * toggle.md) and renders every view from them.
  * No build step: edit the JSON, refresh, done.
  */
 
@@ -27,7 +28,9 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const state = {
   site: 'Steven’s Night Market',
   data: null,
-  settings: { board: null, visible: {} },
+  bambooIds: [],        // ids on the cart, from tools/bamboo.md
+  bambooNames: new Map(), // id -> Chinese or Japanese name, from tools/bamboo-names.md
+  hiddenIds: new Set(), // ids switched off, from tools/toggle.md
   dishes: [],          // visible dishes only, in dishes.json order
   byId: new Map(),     // visible dishes by id
   groups: [],          // menu groups: { id, label, dishes, photos }
@@ -62,6 +65,12 @@ async function getJSON(path) {
   return res.json();
 }
 
+async function getText(path) {
+  const res = await fetch(path, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  return res.text();
+}
+
 // Resolves true if the image file loads, false if not. Cached per path.
 const photoChecks = new Map();
 function loadable(src) {
@@ -92,47 +101,67 @@ function photo(src, alt, className) {
 
 const menuHref = (id) => `#menu/${encodeURIComponent(id)}`;
 const requestHref = (id) => `#request/${encodeURIComponent(id)}`;
-const altLang = (dish) => (dish.cuisine === 'japanese' ? 'ja' : 'zh-Hant');
+// Language of a bamboo name, so the browser picks the right font shapes:
+// any kana means Japanese; otherwise Japanese dishes are Japanese, the rest Chinese.
+const altLang = (dish, name) =>
+  (/[\u3040-\u30ff]/.test(name) || dish.cuisine === 'japanese' ? 'ja' : 'zh-Hant');
 
 /* ---------- data ---------- */
 
-function joinVisibility(data, visible) {
-  const ids = new Set();
-  for (const dish of data.dishes) {
-    ids.add(dish.id);
-    if (!Object.prototype.hasOwnProperty.call(visible, dish.id)) {
-      console.warn(`"${dish.id}" is in dishes.json but missing from settings.json "visible", so it is hidden.`);
+// The ids listed under a "## <title>" heading in one of the tools/*.md files,
+// in line order, up to the next "## " heading. Each "- id" or "1. id" line
+// gives one id; ### subheadings and other text are ignored.
+function idsUnder(markdown, title) {
+  const ids = [];
+  let inside = false;
+  for (const raw of markdown.split(/\r?\n/)) {
+    const line = raw.trim();
+    const heading = line.match(/^##(?!#)\s*(.*?)\s*#*$/);
+    if (heading) {
+      inside = heading[1].toLowerCase() === title.toLowerCase();
+      continue;
     }
+    const item = inside && line.match(/^(?:[-*+]|\d+[.)])\s+`?([A-Za-z0-9-]+)/);
+    if (item) ids.push(item[1].toLowerCase());
   }
-  for (const id of Object.keys(visible)) {
-    if (!ids.has(id)) console.warn(`settings.json "visible" lists "${id}", which is not in dishes.json.`);
-  }
-  return data.dishes.filter((dish) => visible[dish.id] === true);
+  return ids;
 }
 
-// The dishes on the cart's board, in pole order. settings.json "board" lists
-// them; without a board list, the prioritized dishes fill it in dishes.json
-// order. Hidden dishes and drinks never get a plate; the cap trims the rest.
-function boardDishes() {
-  const limit = Number.isFinite(state.data.plate_limit) ? state.data.plate_limit : 7;
-  const board = state.settings.board;
-  let ids;
-  if (Array.isArray(board)) {
-    ids = board;
-  } else {
-    console.warn('settings.json has no "board" list, so the prioritized dishes fill the board.');
-    ids = state.data.dishes.filter((d) => d.prioritized === true).map((d) => d.id);
+// Every "| id | bamboo name |" table row in tools/bamboo-names.md, whatever
+// section it sits in. Header and divider rows, and blank or "?" names, are skipped.
+function readBambooNames(markdown) {
+  const names = new Map();
+  for (const raw of markdown.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line.startsWith('|')) continue;
+    const [first = '', second = ''] = line.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+    const id = first.replace(/`/g, '').toLowerCase();
+    if (id === 'id' || !/^[a-z0-9-]+$/.test(id) || /^-+$/.test(id)) continue;
+    if (second && second !== '?' && !/^:?-+:?$/.test(second)) names.set(id, second);
   }
+  return names;
+}
+
+function checkIds(ids, file) {
+  const known = new Set(state.data.dishes.map((d) => d.id));
+  for (const id of ids) {
+    if (!known.has(id)) console.warn(`${file} lists "${id}", which is not in dishes.json.`);
+  }
+}
+
+// The dishes on the cart's bamboos, in the order of tools/bamboo.md. Shown or
+// hidden doesn't matter here; drinks never get a bamboo; the cap trims the rest.
+function bambooDishes() {
+  const limit = Number.isFinite(state.data.bamboo_limit) ? state.data.bamboo_limit : 7;
   const all = new Map(state.data.dishes.map((d) => [d.id, d]));
   const picked = [];
-  for (const id of new Set(ids)) {
-    const dish = state.byId.get(id);
-    if (!all.has(id)) console.warn(`settings.json "board" lists "${id}", which is not in dishes.json.`);
-    else if (!dish) continue; // hidden
-    else if (dish.category === 'drink') console.warn(`"${id}" is a drink, and drinks never get a plate.`);
+  for (const id of new Set(state.bambooIds)) {
+    const dish = all.get(id);
+    if (!dish) continue;
+    if (dish.category === 'drink') console.warn(`"${id}" is a drink, and drinks never get a bamboo.`);
     else picked.push(dish);
   }
-  if (picked.length > limit) console.warn(`The board has ${picked.length} dishes; only the first ${limit} show.`);
+  if (picked.length > limit) console.warn(`tools/bamboo.md has ${picked.length} bamboos; only the first ${limit} show.`);
   return picked.slice(0, limit);
 }
 
@@ -169,17 +198,20 @@ function fillCopy() {
 /* ---------- cart ---------- */
 
 function renderCart() {
-  $('#plates').replaceChildren(...boardDishes().map((dish) => {
-    const face = dish.plate_label
-      ? el('span', { class: 'plate-label', lang: altLang(dish) }, dish.plate_label)
-      : el('span', { class: 'plate-placeholder' }, el('span'), el('span'), el('span'));
+  $('#bamboos').replaceChildren(...bambooDishes().map((dish) => {
+    const name = state.bambooNames.get(dish.id);
+    const face = name
+      ? el('span', { class: 'bamboo-label', lang: altLang(dish, name) }, name)
+      : el('span', { class: 'bamboo-placeholder' }, el('span'), el('span'), el('span'));
+    // A hidden dish keeps its bamboo, but there is no menu entry to link to.
+    const shown = state.byId.has(dish.id);
 
-    return el('li', { class: 'plate' },
-      el('a', { class: 'plate-link', href: menuHref(dish.id), 'aria-label': dish.name },
-        el('span', { class: 'plate-hook', 'aria-hidden': 'true' }),
+    return el('li', { class: 'bamboo' },
+      el(shown ? 'a' : 'span', { class: 'bamboo-link', href: shown ? menuHref(dish.id) : null, 'aria-label': shown ? dish.name : null },
+        el('span', { class: 'bamboo-hook', 'aria-hidden': 'true' }),
         el('span', { class: 'plaque', 'aria-hidden': 'true' }, face),
         // English tag: a separate element, easy to drop once Chinese labels are in.
-        el('span', { class: 'plate-tag' }, dish.name)));
+        el('span', { class: 'bamboo-tag' }, dish.name)));
   }));
 }
 
@@ -198,7 +230,9 @@ function dishItem(dish) {
   return el('li', { class: 'dish', id: `dish-${dish.id}`, 'data-id': dish.id, tabindex: '-1' },
     el('h3', { class: 'dish-name' },
       dish.name,
-      dish.name_alt ? el('span', { class: 'dish-alt', lang: altLang(dish) }, dish.name_alt) : null,
+      state.bambooNames.has(dish.id)
+        ? el('span', { class: 'dish-alt', lang: altLang(dish, state.bambooNames.get(dish.id)) }, state.bambooNames.get(dish.id))
+        : null,
       el('span', { class: 'photo-mark', hidden: true }, el('span', { class: 'sr-only' }, ' (has a photo)'))),
     dish.description ? el('p', { class: 'dish-desc' }, dish.description) : null,
     el('a', { class: 'dish-request', href: requestHref(dish.id), 'aria-label': `Request ${dish.name}` }, 'Request this'));
@@ -450,12 +484,7 @@ function route() {
 
 async function init() {
   try {
-    const [data, settings] = await Promise.all([getJSON('dishes.json'), getJSON('settings.json')]);
-    state.data = data;
-    state.settings = {
-      board: settings && Array.isArray(settings.board) ? settings.board : null,
-      visible: (settings && settings.visible) || {},
-    };
+    state.data = await getJSON('dishes.json');
   } catch (err) {
     console.error('Could not load the menu data.', err);
     for (const section of $$('[data-view]', $('main'))) section.hidden = true;
@@ -465,8 +494,22 @@ async function init() {
     return;
   }
 
+  // Each file is optional: without bamboo.md there are no bamboos, without
+  // bamboo-names.md no Chinese or Japanese names, without toggle.md every dish shows.
+  const [bamboos, names, toggle] = await Promise.allSettled(
+    ['tools/bamboo.md', 'tools/bamboo-names.md', 'tools/toggle.md'].map(getText));
+  if (bamboos.status === 'fulfilled') state.bambooIds = idsUnder(bamboos.value, 'On the bamboos');
+  else console.warn('Could not load tools/bamboo.md, so the cart has no bamboos.', bamboos.reason);
+  if (names.status === 'fulfilled') state.bambooNames = readBambooNames(names.value);
+  else console.warn('Could not load tools/bamboo-names.md, so no bamboo names show.', names.reason);
+  if (toggle.status === 'fulfilled') state.hiddenIds = new Set(idsUnder(toggle.value, 'Off'));
+  else console.warn('Could not load tools/toggle.md, so every dish is shown.', toggle.reason);
+  checkIds(state.bambooIds, 'tools/bamboo.md');
+  checkIds(state.bambooNames.keys(), 'tools/bamboo-names.md');
+  checkIds(state.hiddenIds, 'tools/toggle.md');
+
   if (state.data.site) state.site = state.data.site;
-  state.dishes = joinVisibility(state.data, state.settings.visible);
+  state.dishes = state.data.dishes.filter((dish) => !state.hiddenIds.has(dish.id));
   state.byId = new Map(state.dishes.map((d) => [d.id, d]));
   state.groups = buildGroups();
 

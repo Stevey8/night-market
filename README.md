@@ -2,8 +2,8 @@
 
 A small static menu site for friends, served by GitHub Pages at
 <https://stevey8.github.io/night-market/>. Plain HTML, CSS and JavaScript: no
-framework, no build step. The page reads `dishes.json` and `settings.json`
-when it loads and builds every view from them.
+framework, no build step. The page reads `dishes.json` and the three files in
+`tools/` when it loads and builds every view from them.
 
 | File | What it is |
 | --- | --- |
@@ -11,9 +11,11 @@ when it loads and builds every view from them.
 | `styles.css` | All styling |
 | `app.js` | Loads the JSON and renders everything; small copy lives at the top |
 | `dishes.json` | Every dish: the single source of truth |
-| `settings.json` | Which dishes are shown, and which hang on the cart |
+| `tools/bamboo.md` | Which dishes hang on the cart's bamboos, and in what order |
+| `tools/bamboo-names.md` | Each dish's Chinese or Japanese name, as a table |
+| `tools/toggle.md` | Which dishes are switched off |
 | `images/` | Dish photos |
-| `tools/settings.html` | Hidden settings page for both of those |
+| `.nojekyll` | Tells GitHub Pages to serve the `.md` files as they are |
 
 ## Preview locally
 
@@ -32,14 +34,11 @@ Then open <http://localhost:8000/index.html>. Opening the file directly
    {
      "id": "lu-rou-fan",
      "name": "Lu Rou Fan",
-     "name_alt": "滷肉飯",
      "category": "rice",
      "cuisine": "taiwanese",
      "description": "Taiwanese braised pork over rice, rich and soy-glazed.",
      "tags": ["taiwanese", "signature", "pork"],
      "photos": ["images/lu-rou-fan-1.jpg"],
-     "prioritized": true,
-     "plate_label": null,
      "date": null
    }
    ```
@@ -49,13 +48,10 @@ Then open <http://localhost:8000/index.html>. Opening the file directly
      order inside a cuisine).
    - `cuisine`: one of the ids in `cuisines` (sets the menu group), or `null`
      to put it under “More” at the end.
-   - `name_alt`: optional Chinese or Japanese name, shown beside the English
-     name on the menu, or `null`.
-   - `prioritized`: `true` makes it a candidate for a plate on the cart.
-   - `plate_label`: the Chinese name for its plate, or `null` (see Plates).
-2. Switch it on in the settings page, or add the id to `"visible"` in
-   `settings.json` with `true`. A dish missing from `"visible"` stays hidden,
-   so new dishes are off until you switch them on.
+2. Add its id to `tools/bamboo.md` (under Prioritized or Not prioritized), to
+   `tools/bamboo-names.md` (with its name, or blank), and to `tools/toggle.md`
+   (under On, or Off to keep it hidden for now). A dish missing from
+   `toggle.md` is shown.
 3. Commit. The live site updates about a minute later.
 
 ## Photos
@@ -73,51 +69,45 @@ Then open <http://localhost:8000/index.html>. Opening the file directly
   ]
   ```
 
-## Settings: what's shown and what's on the cart
+## The tools/ files
 
-`settings.json` holds both:
+Three short files, edited by hand (here, on github.com or in the GitHub mobile
+app). Commit, and the live site follows about a minute later.
 
-```json
-{
-  "board": ["clear-broth-beef-noodle-soup", "lu-rou-fan"],
-  "visible": { "lu-rou-fan": true, "ceviche": false }
-}
-```
+- **`tools/bamboo.md`**: the dishes under **On the bamboos** hang on the
+  cart, read right to left: the first line hangs on the far right. Line order
+  is what counts, not the numbers. Below that, the dishes that could go up:
+  **Prioritized** first, then **Not prioritized** by cuisine. Only the On the
+  bamboos list is read; the rest is there to keep everything in view.
+- **`tools/bamboo-names.md`**: a table of each dish's Chinese or Japanese
+  name. It's written down the dish's bamboo and shown beside the English name
+  on the menu. Leave the cell blank (or `?`) if there isn't one; the bamboo
+  then shows three boxes. Every row is read, whichever section it's in, so
+  moving rows between sections is only for tidiness.
+- **`tools/toggle.md`**: the dishes under **Off** are hidden on the site
+  (menu, gallery, request form). Everything else is shown. **On** lists the
+  rest by cuisine.
 
-- `board`: the dishes on the cart's plates, top of the pole first.
-- `visible`: each dish id mapped to `true` (shown) or `false` (hidden).
+Each line or row starts with the dish id from `dishes.json`. A typo'd id is
+skipped, with a warning in the browser console.
 
-There are two ways to change it:
+Showing or hiding a dish is independent of its bamboo: switching a dish off
+doesn't take it off the cart or change whether it's prioritized. A hidden
+dish's bamboo still hangs, but it doesn't link to the menu, since the dish
+isn't there.
 
-- **The settings page** at `/night-market/tools/settings.html`. Nothing links
-  to it and search engines are asked not to index it. Pick and order the
-  plates, flip dishes on and off, then press **Save to GitHub**. That commits
-  `settings.json` for you, and the live site updates about a minute later.
-  - Saving needs a fine-grained GitHub token with access to this repo only and
-    **Contents: Read and write**, nothing else. The page explains how to make
-    one. It is kept only in that browser's local storage, so add it once per
-    device. Delete it on GitHub to cut it off everywhere.
-  - Without a token the page is read-only. **Copy JSON** still works: paste
-    the result over `settings.json` on GitHub and commit.
-  - The page can't be truly hidden, because the repo is public and anyone can
-    open a URL they guess. The token is the lock: without it nobody can save.
-  - A save made on GitHub doesn't reach your local copy until you `git pull`.
-- **By hand**: edit `settings.json` on github.com, in the GitHub mobile app or
-  here, and commit.
+## Bamboos (the board on the cart)
 
-## Plates (the board on the cart)
-
-- Only **prioritized** dishes (`"prioritized": true` in `dishes.json`) are
-  offered for plates on the settings page.
-- `board` in `settings.json` sets which plates hang and in what order. If
-  `board` is missing, the prioritized dishes fill it in `dishes.json` order.
-- `plate_limit` at the top of `dishes.json` (7) caps how many show. Extras are
-  left off, so listing one too many never breaks the layout.
-- `plate_label` holds the Chinese name, written vertically on the plaque.
-  `null` shows a placeholder of three boxes.
-- Drinks and hidden dishes never get a plate, even if they're in `board`.
-- Each plate has a small English name tag under it (`.plate-tag`). Drop that
-  element in `app.js` if the Chinese labels replace it.
+- `bamboo_limit` at the top of `dishes.json` (7) caps how many show. Extra
+  lines under On the bamboos are left off, so one too many never breaks the
+  layout.
+- A bamboo fits about 6 characters top to bottom.
+- Bamboo names are written in Yuji Mai, a Japanese brush font that lacks some
+  Traditional Chinese characters (雞, for one: the congee uses 鶏). A missing
+  character falls back to Noto Serif TC, so try new names in the Google Fonts
+  preview first.
+- Drinks never get a bamboo, even if listed.
+- Each bamboo has a small English name tag under it (`.bamboo-tag`).
 
 ## Small copy
 

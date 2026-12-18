@@ -345,8 +345,11 @@ main { flex: 1; }
   gap: 0.75rem;
 }
 
-/* The board scrolls sideways only when the plates don't fit. */
+/* The board scrolls sideways only when the bamboos don't fit. It runs right
+   to left: the first bamboo in tools/bamboo.md hangs on the far right, and on
+   a phone the row starts from the right. */
 .cart-board {
+  direction: rtl;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   padding: 8px 0 18px;
@@ -354,7 +357,7 @@ main { flex: 1; }
   scrollbar-color: var(--gold-dim) transparent;
 }
 
-.plates {
+.bamboos {
   position: relative;
   display: flex;
   justify-content: space-evenly;
@@ -367,7 +370,7 @@ main { flex: 1; }
 }
 
 /* The gold pole */
-.plates::before {
+.bamboos::before {
   content: "";
   position: absolute;
   left: 0;
@@ -379,13 +382,14 @@ main { flex: 1; }
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
-.plate {
+.bamboo {
   flex: 0 0 auto;
   display: flex;
   justify-content: center;
+  direction: ltr;
 }
 
-.plate-link {
+.bamboo-link {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -396,15 +400,15 @@ main { flex: 1; }
   text-decoration: none;
 }
 
-.plate-link:focus-visible { outline-offset: 4px; }
+.bamboo-link:focus-visible { outline-offset: 4px; }
 
 /* Gold hook: a ring around the pole and a short drop to the plaque. */
-.plate-hook {
+.bamboo-hook {
   position: relative;
   width: 14px;
   height: 30px;
 }
-.plate-hook::before {
+.bamboo-hook::before {
   content: "";
   position: absolute;
   top: -3px;
@@ -415,7 +419,7 @@ main { flex: 1; }
   border: 2px solid var(--gold);
   border-radius: 50%;
 }
-.plate-hook::after {
+.bamboo-hook::after {
   content: "";
   position: absolute;
   top: 9px;
@@ -451,17 +455,19 @@ main { flex: 1; }
   pointer-events: none;
 }
 
-.plate-link:hover .plaque,
-.plate-link:focus-visible .plaque {
+.bamboo-link:hover .plaque,
+.bamboo-link:focus-visible .plaque {
   transform: rotate(-1.5deg);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6), 0 0 18px rgba(242, 193, 78, 0.25);
 }
 
-.plate-label {
+/* Yuji Mai has a single weight. A character it lacks falls back to the site
+   serif, so check new bamboo names against it (雞 isn't in it: use 鶏). */
+.bamboo-label {
   writing-mode: vertical-rl;
   text-orientation: upright;
-  font-family: var(--serif);
-  font-weight: 900;
+  font-family: "Yuji Mai", var(--serif);
+  font-weight: 400;
   font-size: 1.75rem;
   line-height: 1;
   letter-spacing: 0.12em;
@@ -469,13 +475,13 @@ main { flex: 1; }
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
 }
 
-/* Placeholder until plate_label is filled in: three square boxes. */
-.plate-placeholder {
+/* Placeholder until the dish has a bamboo name (tools/bamboo-names.md): three square boxes. */
+.bamboo-placeholder {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.plate-placeholder span {
+.bamboo-placeholder span {
   width: 28px;
   height: 28px;
   border: 1.5px solid rgba(242, 193, 78, 0.6);
@@ -483,8 +489,8 @@ main { flex: 1; }
   background: rgba(0, 0, 0, 0.12);
 }
 
-/* English name tag under each plate. Separate element: easy to remove later. */
-.plate-tag {
+/* English name tag under each bamboo. Separate element: easy to remove later. */
+.bamboo-tag {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -496,7 +502,7 @@ main { flex: 1; }
   text-align: center;
   color: var(--text-dim);
 }
-.plate-link:hover .plate-tag { color: var(--text); }
+.bamboo-link:hover .bamboo-tag { color: var(--text); }
 
 /* The cart's wooden counter */
 .cart-counter {
@@ -893,6 +899,8 @@ textarea:focus-visible {
 
 .site-footer {
   display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
   align-items: center;
   justify-content: center;
   min-height: var(--foot-h);
@@ -904,13 +912,32 @@ textarea:focus-visible {
   text-align: center;
 }
 .site-footer .copy-slot { margin: 0; }
+.credit { margin: 0; }
+.credit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.2rem;
+  min-height: 44px;
+  vertical-align: middle;
+  color: var(--gold);
+  font-weight: 600;
+  text-decoration: none;
+}
+.credit-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.credit-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-dim);
+}
 
-/* ---------- Laptop between 700 and 1100 px: slimmer plates ---------- */
+/* ---------- Laptop between 700 and 1100 px: slimmer bamboos ---------- */
 
 @media (min-width: 700px) and (max-width: 1099.98px) {
-  .plate-link { width: 78px; }
+  .bamboo-link { width: 78px; }
   .plaque { width: 56px; height: 210px; }
-  .plate-placeholder span { width: 24px; height: 24px; }
+  .bamboo-placeholder span { width: 24px; height: 24px; }
 }
 
 /* ---------- Phone (under 700 px) ---------- */
@@ -926,20 +953,20 @@ textarea:focus-visible {
     padding: 1.5rem 0;
   }
 
-  /* Plates first, in one row you swipe sideways. */
+  /* Bamboos first, in one row you swipe sideways. */
   .cart-board {
     order: -1;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: 1.25rem;
   }
 
-  .plates {
+  .bamboos {
     justify-content: flex-start;
     gap: 0.5rem;
     padding: 0 1.25rem;
   }
 
-  .plate { scroll-snap-align: start; }
+  .bamboo { scroll-snap-align: start; }
 
   .cart-sign { padding: 0 1.25rem; }
 
@@ -965,7 +992,7 @@ textarea:focus-visible {
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .plate-link:hover .plaque,
-  .plate-link:focus-visible .plaque { transform: none; }
+  .bamboo-link:hover .plaque,
+  .bamboo-link:focus-visible .plaque { transform: none; }
   .gallery-open:hover img { transform: none; }
 }
