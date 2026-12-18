@@ -2,7 +2,7 @@
 
 A small static menu site for friends, served by GitHub Pages at
 <https://stevey8.github.io/night-market/>. Plain HTML, CSS and JavaScript: no
-framework, no build step. The page reads `dishes.json` and `visibility.json`
+framework, no build step. The page reads `dishes.json` and `settings.json`
 when it loads and builds every view from them.
 
 | File | What it is |
@@ -11,9 +11,9 @@ when it loads and builds every view from them.
 | `styles.css` | All styling |
 | `app.js` | Loads the JSON and renders everything; small copy lives at the top |
 | `dishes.json` | Every dish: the single source of truth |
-| `visibility.json` | Which dishes are shown (`true`) or hidden (`false`) |
+| `settings.json` | Which dishes are shown, and which hang on the cart |
 | `images/` | Dish photos |
-| `tools/toggle.html` | Hidden helper page for switching dishes on and off |
+| `tools/settings.html` | Hidden settings page for both of those |
 
 ## Preview locally
 
@@ -38,7 +38,8 @@ Then open <http://localhost:8000/index.html>. Opening the file directly
      "description": "Taiwanese braised pork over rice, rich and soy-glazed.",
      "tags": ["taiwanese", "signature", "pork"],
      "photos": ["images/lu-rou-fan-1.jpg"],
-     "plate": null,
+     "prioritized": true,
+     "plate_label": null,
      "date": null
    }
    ```
@@ -50,8 +51,11 @@ Then open <http://localhost:8000/index.html>. Opening the file directly
      to put it under “More” at the end.
    - `name_alt`: optional Chinese or Japanese name, shown beside the English
      name on the menu, or `null`.
-2. Add the same id to `visibility.json` with `true`. A dish missing from
-   `visibility.json` stays hidden, so new dishes are off until you switch them on.
+   - `prioritized`: `true` makes it a candidate for a plate on the cart.
+   - `plate_label`: the Chinese name for its plate, or `null` (see Plates).
+2. Switch it on in the settings page, or add the id to `"visible"` in
+   `settings.json` with `true`. A dish missing from `"visible"` stays hidden,
+   so new dishes are off until you switch them on.
 3. Commit. The live site updates about a minute later.
 
 ## Photos
@@ -69,33 +73,51 @@ Then open <http://localhost:8000/index.html>. Opening the file directly
   ]
   ```
 
-## Show or hide a dish
+## Settings: what's shown and what's on the cart
 
-`visibility.json` maps each dish id to `true` (shown) or `false` (hidden).
-Either:
+`settings.json` holds both:
 
-- **Edit it directly** on github.com or in the GitHub mobile app: change
-  `true`/`false` and commit. Nothing else lives in that file, so you can’t break
-  a description by accident.
-- **Use the toggle page** at `/night-market/tools/toggle.html` (linked from
-  nowhere). Flip switches, press **Copy JSON**, paste over `visibility.json` on
-  GitHub and commit. New dishes are listed first and start off. The page never
-  writes anything itself.
+```json
+{
+  "board": ["clear-broth-beef-noodle-soup", "lu-rou-fan"],
+  "visible": { "lu-rou-fan": true, "ceviche": false }
+}
+```
+
+- `board`: the dishes on the cart's plates, top of the pole first.
+- `visible`: each dish id mapped to `true` (shown) or `false` (hidden).
+
+There are two ways to change it:
+
+- **The settings page** at `/night-market/tools/settings.html`. Nothing links
+  to it and search engines are asked not to index it. Pick and order the
+  plates, flip dishes on and off, then press **Save to GitHub**. That commits
+  `settings.json` for you, and the live site updates about a minute later.
+  - Saving needs a fine-grained GitHub token with access to this repo only and
+    **Contents: Read and write**, nothing else. The page explains how to make
+    one. It is kept only in that browser's local storage, so add it once per
+    device. Delete it on GitHub to cut it off everywhere.
+  - Without a token the page is read-only. **Copy JSON** still works: paste
+    the result over `settings.json` on GitHub and commit.
+  - The page can't be truly hidden, because the repo is public and anyone can
+    open a URL they guess. The token is the lock: without it nobody can save.
+  - A save made on GitHub doesn't reach your local copy until you `git pull`.
+- **By hand**: edit `settings.json` on github.com, in the GitHub mobile app or
+  here, and commit.
 
 ## Plates (the board on the cart)
 
-- A dish gets a plate with `"plate": { "order": 1, "label": null }`; `null`
-  means no plate.
-- `order` sets its position on the pole, lowest first.
-- `label` holds the Chinese name, written vertically on the plaque. `null`
-  shows a placeholder of three boxes.
-- `plate_limit` at the top of `dishes.json` (7) caps how many show. Extras
-  beyond the cap are simply left off, so marking one too many never breaks the
-  layout.
-- Drinks never get a plate.
+- Only **prioritized** dishes (`"prioritized": true` in `dishes.json`) are
+  offered for plates on the settings page.
+- `board` in `settings.json` sets which plates hang and in what order. If
+  `board` is missing, the prioritized dishes fill it in `dishes.json` order.
+- `plate_limit` at the top of `dishes.json` (7) caps how many show. Extras are
+  left off, so listing one too many never breaks the layout.
+- `plate_label` holds the Chinese name, written vertically on the plaque.
+  `null` shows a placeholder of three boxes.
+- Drinks and hidden dishes never get a plate, even if they're in `board`.
 - Each plate has a small English name tag under it (`.plate-tag`). Drop that
   element in `app.js` if the Chinese labels replace it.
-- Hidden dishes never appear on the board, even with a plate.
 
 ## Small copy
 

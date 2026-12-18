@@ -2,7 +2,7 @@
 
 /*
  * Steven's Night Market
- * Loads dishes.json and visibility.json and renders every view from them.
+ * Loads dishes.json and settings.json and renders every view from them.
  * No build step: edit the JSON, refresh, done.
  */
 
@@ -27,7 +27,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const state = {
   site: 'Steven’s Night Market',
   data: null,
-  visibility: {},
+  settings: { board: null, visible: {} },
   dishes: [],          // visible dishes only, in dishes.json order
   byId: new Map(),     // visible dishes by id
   groups: [],          // menu groups: { id, label, dishes, photos }
@@ -96,18 +96,44 @@ const altLang = (dish) => (dish.cuisine === 'japanese' ? 'ja' : 'zh-Hant');
 
 /* ---------- data ---------- */
 
-function joinVisibility(data, visibility) {
+function joinVisibility(data, visible) {
   const ids = new Set();
   for (const dish of data.dishes) {
     ids.add(dish.id);
-    if (!Object.prototype.hasOwnProperty.call(visibility, dish.id)) {
-      console.warn(`"${dish.id}" is in dishes.json but missing from visibility.json, so it is hidden.`);
+    if (!Object.prototype.hasOwnProperty.call(visible, dish.id)) {
+      console.warn(`"${dish.id}" is in dishes.json but missing from settings.json "visible", so it is hidden.`);
     }
   }
-  for (const id of Object.keys(visibility)) {
-    if (!ids.has(id)) console.warn(`visibility.json lists "${id}", which is not in dishes.json.`);
+  for (const id of Object.keys(visible)) {
+    if (!ids.has(id)) console.warn(`settings.json "visible" lists "${id}", which is not in dishes.json.`);
   }
-  return data.dishes.filter((dish) => visibility[dish.id] === true);
+  return data.dishes.filter((dish) => visible[dish.id] === true);
+}
+
+// The dishes on the cart's board, in pole order. settings.json "board" lists
+// them; without a board list, the prioritized dishes fill it in dishes.json
+// order. Hidden dishes and drinks never get a plate; the cap trims the rest.
+function boardDishes() {
+  const limit = Number.isFinite(state.data.plate_limit) ? state.data.plate_limit : 7;
+  const board = state.settings.board;
+  let ids;
+  if (Array.isArray(board)) {
+    ids = board;
+  } else {
+    console.warn('settings.json has no "board" list, so the prioritized dishes fill the board.');
+    ids = state.data.dishes.filter((d) => d.prioritized === true).map((d) => d.id);
+  }
+  const all = new Map(state.data.dishes.map((d) => [d.id, d]));
+  const picked = [];
+  for (const id of new Set(ids)) {
+    const dish = state.byId.get(id);
+    if (!all.has(id)) console.warn(`settings.json "board" lists "${id}", which is not in dishes.json.`);
+    else if (!dish) continue; // hidden
+    else if (dish.category === 'drink') console.warn(`"${id}" is a drink, and drinks never get a plate.`);
+    else picked.push(dish);
+  }
+  if (picked.length > limit) console.warn(`The board has ${picked.length} dishes; only the first ${limit} show.`);
+  return picked.slice(0, limit);
 }
 
 function buildGroups() {
@@ -143,15 +169,9 @@ function fillCopy() {
 /* ---------- cart ---------- */
 
 function renderCart() {
-  const limit = Number.isFinite(state.data.plate_limit) ? state.data.plate_limit : 7;
-  const plated = state.dishes
-    .filter((d) => d.plate && Number.isFinite(d.plate.order))
-    .sort((a, b) => a.plate.order - b.plate.order)
-    .slice(0, limit);
-
-  $('#plates').replaceChildren(...plated.map((dish) => {
-    const face = dish.plate.label
-      ? el('span', { class: 'plate-label', lang: altLang(dish) }, dish.plate.label)
+  $('#plates').replaceChildren(...boardDishes().map((dish) => {
+    const face = dish.plate_label
+      ? el('span', { class: 'plate-label', lang: altLang(dish) }, dish.plate_label)
       : el('span', { class: 'plate-placeholder' }, el('span'), el('span'), el('span'));
 
     return el('li', { class: 'plate' },
@@ -430,9 +450,12 @@ function route() {
 
 async function init() {
   try {
-    const [data, visibility] = await Promise.all([getJSON('dishes.json'), getJSON('visibility.json')]);
+    const [data, settings] = await Promise.all([getJSON('dishes.json'), getJSON('settings.json')]);
     state.data = data;
-    state.visibility = visibility || {};
+    state.settings = {
+      board: settings && Array.isArray(settings.board) ? settings.board : null,
+      visible: (settings && settings.visible) || {},
+    };
   } catch (err) {
     console.error('Could not load the menu data.', err);
     for (const section of $$('[data-view]', $('main'))) section.hidden = true;
@@ -443,7 +466,7 @@ async function init() {
   }
 
   if (state.data.site) state.site = state.data.site;
-  state.dishes = joinVisibility(state.data, state.visibility);
+  state.dishes = joinVisibility(state.data, state.settings.visible);
   state.byId = new Map(state.dishes.map((d) => [d.id, d]));
   state.groups = buildGroups();
 

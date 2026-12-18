@@ -33,7 +33,8 @@
       "description": "Hand-cut raw beef with shallot, capers, cornichons and Dijon.",
       "tags": ["french", "beef", "raw"],
       "photos": ["images/beef-tartare-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": "2026-11-10"
     },
     {
@@ -45,7 +46,8 @@
       "description": "Bite-sized canapés topped with smoked salmon.",
       "tags": ["western", "seafood"],
       "photos": ["images/smoked-salmon-canapes-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -57,7 +59,21 @@
       "description": "Seafood cured in citrus.",
       "tags": ["mexican", "seafood"],
       "photos": ["images/ceviche-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
+      "date": null
+    },
+    {
+      "id": "smashed-cucumber",
+      "name": "Smashed cucumber",
+      "name_alt": "拍黃瓜",
+      "category": "starter",
+      "cuisine": "chinese",
+      "description": "Chilled smashed cucumber in a garlicky dressing.",
+      "tags": ["chinese", "vegetarian"],
+      "photos": ["images/smashed-cucumber-1.jpg"],
+      "prioritized": true,
+      "plate_label": null,
       "date": null
     },
     {
@@ -69,7 +85,8 @@
       "description": "Roasted squash, tomato, garlic and onion, finished with cream and lemon.",
       "tags": ["western"],
       "photos": ["images/butternut-squash-soup-1.jpg"],
-      "plate": { "order": 7, "label": null },
+      "prioritized": true,
+      "plate_label": null,
       "date": "2026-11-05"
     },
     {
@@ -81,7 +98,8 @@
       "description": "Fish ball soup, Tainan style.",
       "tags": ["taiwanese", "seafood"],
       "photos": ["images/tainan-fish-ball-soup-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -93,7 +111,8 @@
       "description": "Hot and sour Thai soup.",
       "tags": ["thai", "spicy"],
       "photos": ["images/tom-yum-soup-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -105,7 +124,8 @@
       "description": "Beef noodles in a clear broth with red date, goji, cardamom and bay leaf.",
       "tags": ["taiwanese", "signature", "beef"],
       "photos": ["images/clear-broth-beef-noodle-soup-1.jpg"],
-      "plate": { "order": 1, "label": null },
+      "prioritized": true,
+      "plate_label": null,
       "date": null
     },
     {
@@ -117,7 +137,8 @@
       "description": "Braised beef noodles with dried chili, Sichuan peppercorn and black cardamom.",
       "tags": ["taiwanese", "signature", "beef", "spicy"],
       "photos": ["images/braised-spicy-beef-noodle-soup-1.jpg"],
-      "plate": { "order": 2, "label": null },
+      "prioritized": true,
+      "plate_label": null,
       "date": null
     },
     {
@@ -129,7 +150,8 @@
       "description": "Taiwanese braised pork over rice, rich and soy-glazed.",
       "tags": ["taiwanese", "signature", "pork"],
       "photos": ["images/lu-rou-fan-1.jpg"],
-      "plate": { "order": 3, "label": null },
+      "prioritized": true,
+      "plate_label": null,
       "date": null
     },
     {
@@ -141,7 +163,8 @@
       "description": "Rice porridge made with roti chicken.",
       "tags": ["chinese", "chicken"],
       "photos": ["images/chicken-congee-1.jpg"],
-      "plate": { "order": 4, "label": null },
+      "prioritized": true,
+      "plate_label": null,
       "date": null
     },
     {
@@ -153,7 +176,8 @@
       "description": "Simmered beef and onion over rice.",
       "tags": ["japanese", "beef"],
       "photos": ["images/gyudon-traditional-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": "2026-11-17"
     },
     {
@@ -165,7 +189,8 @@
       "description": "Gyudon made with steak, over rice.",
       "tags": ["japanese", "beef"],
       "photos": ["images/gyudon-steak-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -177,7 +202,8 @@
       "description": "Chicken and egg over rice.",
       "tags": ["japanese", "chicken"],
       "photos": ["images/oyakodon-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -189,7 +215,8 @@
       "description": "Salmon over rice with tea poured on top.",
       "tags": ["japanese", "seafood"],
       "photos": ["images/salmon-ochazuke-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -201,7 +228,8 @@
       "description": "Savoury Taiwanese steamed sticky rice.",
       "tags": ["taiwanese"],
       "photos": ["images/steamed-sticky-rice-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -213,7 +241,8 @@
       "description": "Wok-fried rice.",
       "tags": ["chinese"],
       "photos": ["images/fried-rice-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -225,7 +254,8 @@
       "description": "Creamy Italian rice, stirred slowly.",
       "tags": ["italian"],
       "photos": ["images/risotto-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -237,7 +267,8 @@
       "description": "Seared shrimp with fresh pico de gallo and avocado crema.",
       "tags": ["mexican", "seafood"],
       "photos": ["images/shrimp-tacos-1.jpg"],
-      "plate": { "order": 5, "label": null },
+      "prioritized": true,
+      "plate_label": null,
       "date": null
     },
     {
@@ -249,7 +280,8 @@
       "description": "Steak with a Pinot Noir, shallot and garlic sauce, finished with butter.",
       "tags": ["french", "beef"],
       "photos": ["images/steak-red-wine-reduction-1.jpg"],
-      "plate": { "order": 6, "label": null },
+      "prioritized": true,
+      "plate_label": null,
       "date": null
     },
     {
@@ -261,7 +293,8 @@
       "description": "Steak with a green onion, salt and sesame oil sauce and a soft onsen egg.",
       "tags": ["japanese", "beef"],
       "photos": ["images/steak-negi-shio-dare-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": "2026-11-16"
     },
     {
@@ -273,7 +306,8 @@
       "description": "Seared chicken in white wine and lemon, with sun-dried tomato and crispy capers.",
       "tags": ["italian", "chicken"],
       "photos": ["images/chicken-piccata-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": "2026-11-07"
     },
     {
@@ -285,7 +319,8 @@
       "description": "Crispy pork belly stir-fried with garlic, mushroom and homegrown garlic greens.",
       "tags": ["chinese", "pork"],
       "photos": ["images/garlic-greens-pork-belly-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": "2026-12-02"
     },
     {
@@ -297,7 +332,8 @@
       "description": "King oyster mushroom cooked three cup style.",
       "tags": ["taiwanese"],
       "photos": ["images/three-cup-king-oyster-mushroom-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -309,7 +345,8 @@
       "description": "Soft scrambled eggs with shrimp.",
       "tags": ["chinese", "seafood"],
       "photos": ["images/chinese-scrambled-egg-shrimp-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -321,7 +358,8 @@
       "description": "Korean braised short ribs.",
       "tags": ["korean", "beef"],
       "photos": ["images/galbi-jjim-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -333,7 +371,8 @@
       "description": "Japanese curry with your choice of pork or beef.",
       "tags": ["japanese"],
       "photos": ["images/japanese-curry-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -345,7 +384,8 @@
       "description": "Beef braised in red wine.",
       "tags": ["french", "beef"],
       "photos": ["images/beef-bourguignon-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -357,7 +397,8 @@
       "description": "Duck breast with an orange pan sauce.",
       "tags": ["french", "duck"],
       "photos": ["images/duck-breast-orange-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -369,7 +410,8 @@
       "description": "Slow-braised beef shank.",
       "tags": ["beef"],
       "photos": ["images/braised-beef-shank-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -381,7 +423,8 @@
       "description": "Steamed abalone over vermicelli with garlic hoisin sauce.",
       "tags": ["chinese", "seafood"],
       "photos": ["images/steamed-abalone-vermicelli-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -393,7 +436,21 @@
       "description": "Pasta in tomato sauce.",
       "tags": ["italian"],
       "photos": ["images/pasta-red-sauce-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
+      "date": null
+    },
+    {
+      "id": "pasta-tomato-basil",
+      "name": "Pasta: tomato basil",
+      "name_alt": null,
+      "category": "pasta",
+      "cuisine": "italian",
+      "description": "Pasta in a fresh tomato sauce with basil.",
+      "tags": ["italian", "vegetarian"],
+      "photos": ["images/pasta-tomato-basil-1.jpg"],
+      "prioritized": true,
+      "plate_label": null,
       "date": null
     },
     {
@@ -405,7 +462,8 @@
       "description": "Pasta tossed in pesto.",
       "tags": ["italian"],
       "photos": ["images/pasta-pesto-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -417,7 +475,8 @@
       "description": "Pasta in a creamy Alfredo sauce.",
       "tags": ["italian"],
       "photos": ["images/pasta-alfredo-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -429,7 +488,8 @@
       "description": "Pasta carbonara.",
       "tags": ["italian"],
       "photos": ["images/pasta-carbonara-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -441,7 +501,8 @@
       "description": "Pasta with garlic and olive oil.",
       "tags": ["italian"],
       "photos": ["images/pasta-aglio-e-olio-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -453,7 +514,8 @@
       "description": "Pasta with clams in white wine.",
       "tags": ["italian", "seafood"],
       "photos": ["images/pasta-white-wine-clam-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": null
     },
     {
@@ -465,7 +527,8 @@
       "description": "Sparkling apple cider sangria with Brut, grapes, cranberry and rosemary.",
       "tags": ["party", "alcohol"],
       "photos": ["images/apple-sangria-1.jpg"],
-      "plate": null,
+      "prioritized": false,
+      "plate_label": null,
       "date": "2026-12-05"
     }
   ]
