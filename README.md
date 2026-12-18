@@ -102,7 +102,7 @@ isn't there.
   lines under On the bamboos are left off, so one too many never breaks the
   layout.
 - A bamboo fits about 6 characters top to bottom.
-- Bamboo names are written in Yuji Mai, a Japanese brush font that lacks some
+- Bamboo names (on the bamboos and on the menu) are written in Yuji Mai, a Japanese brush font that lacks some
   Traditional Chinese characters (雞, for one: the congee uses 鶏). A missing
   character falls back to Noto Serif TC, so try new names in the Google Fonts
   preview first.

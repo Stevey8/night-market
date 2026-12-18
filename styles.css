@@ -606,8 +606,10 @@ main { flex: 1; }
   color: var(--text-bright);
 }
 
+/* Same font as the bamboos, so a dish's name matches its bamboo. */
 .dish-alt {
   margin-left: 0.5em;
+  font-family: "Yuji Mai", var(--serif);
   font-weight: 400;
   font-size: 0.88em;
   color: var(--text-dim);
